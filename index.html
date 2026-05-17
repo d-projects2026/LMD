@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LMD CEng.O Score Form</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0);}
+html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#F2F5FA;color:#1d2230;font-size:16px;line-height:1.45;}
+body{padding:0 0 100px;}
+/* Single ultra-compact sticky bar — title + period pills + employee dropdown, all in 44px */
+.topbar{position:sticky;top:0;background:#1F4E78;color:#fff;padding:5px 8px;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;align-items:center;gap:6px;}
+.topbar .period-grp{display:flex;gap:2px;flex:0 0 auto;}
+.topbar .pill{padding:5px 8px;border:1.5px solid rgba(255,255,255,.5);border-radius:6px;background:transparent;font-size:11.5px;font-weight:700;color:#fff;text-align:center;cursor:pointer;user-select:none;line-height:1;}
+.topbar .pill.active{background:#fff;color:#1F4E78;border-color:#fff;}
+.topbar select{flex:1 1 auto;padding:5px 20px 5px 8px;border:1px solid rgba(255,255,255,.5);border-radius:6px;font-size:12px;color:#1F4E78;font-weight:600;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' width='12' height='8'><path fill='%231F4E78' d='M6 8L0 0h12z'/></svg>") no-repeat right 5px center / 9px 5px;-webkit-appearance:none;appearance:none;min-width:0;}
+.topbar .saved{flex:0 0 auto;font-size:10px;background:rgba(255,255,255,.18);padding:3px 7px;border-radius:8px;font-weight:600;letter-spacing:.3px;}
+
+.container{max-width:680px;margin:0 auto;padding:14px 12px;}
+
+.info-card{background:linear-gradient(135deg,#1F4E78,#3A6EA5);color:#fff;padding:14px 16px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(31,78,120,.25);}
+.info-card .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.info-card .name{font-size:19px;font-weight:800;flex:1;min-width:0;}
+.info-card .code{flex:0 0 auto;background:#C0965C;color:#fff;font-size:13px;font-weight:700;padding:3px 12px;border-radius:8px;letter-spacing:.5px;}
+.info-card .job{font-size:13px;opacity:.9;margin-top:4px;width:100%;}
+.info-card .mgr{font-size:12.5px;opacity:.95;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.info-card .mgr b{color:#FFF2CC;}
+.info-card .progress{display:inline-block;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;letter-spacing:.3px;}
+
+.nav-buttons{display:flex;gap:10px;margin:14px 0;}
+.nav-buttons button{flex:1;padding:14px;border:1px solid #d8dee6;background:#fff;color:#1F4E78;font-weight:700;font-size:15px;border-radius:10px;cursor:pointer;}
+.nav-buttons button:disabled{opacity:.4;}
+.nav-buttons .next{background:#1F4E78;color:#fff;border-color:#1F4E78;}
+.nav-buttons.bottom-nav{margin:18px 0 30px;}
+.nav-buttons.bottom-nav button{padding:18px;font-size:17px;border-radius:12px;font-weight:800;}
+.nav-buttons.bottom-nav .next{box-shadow:0 4px 14px rgba(31,78,120,.35);}
+
+.comp-card{background:#fff;border:1px solid #D8DEE6;border-radius:12px;margin-bottom:12px;padding:14px;}
+.comp-card .ctitle{font-size:15px;font-weight:800;color:#1F4E78;}
+.comp-card .cgroup{display:inline-block;font-size:10px;background:#EEF3FB;color:#1F4E78;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+.comp-card .cdesc{margin-top:8px;font-size:13px;color:#4a525c;background:#F7F9FC;border-left:3px solid #C0965C;padding:8px 10px;border-radius:0 6px 6px 0;white-space:pre-line;}
+.mgr-box{margin-top:10px;background:#FFF8E7;border:1px solid #E8D9B7;border-radius:8px;padding:9px 11px;}
+.mgr-box .lbl{font-size:11px;font-weight:700;color:#7A5A1E;letter-spacing:.5px;text-transform:uppercase;}
+.mgr-box .row{display:flex;align-items:center;gap:8px;margin-top:3px;}
+.mgr-box .pill{background:#fff;border:1px solid #E8D9B7;color:#7A5A1E;font-weight:800;font-size:18px;padding:1px 14px;border-radius:8px;}
+.mgr-box .pill.none{color:#A89572;font-style:italic;font-size:12px;font-weight:600;padding:4px 10px;}
+.mgr-box .just,.mgr-box .impr{font-size:12.5px;color:#5C3C00;margin-top:6px;line-height:1.45;}
+.mgr-box .just b,.mgr-box .impr b{color:#7A5A1E;display:block;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:2px;}
+
+.choices{margin-top:14px;display:flex;gap:8px;}
+.score-btn{flex:1;min-height:64px;border:2.5px solid #D8DEE6;border-radius:12px;background:#fff;color:#1F4E78;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;padding:0;font-family:inherit;-webkit-appearance:none;appearance:none;}
+.score-btn.selected{background:#1F4E78;color:#fff;border-color:#1F4E78;box-shadow:0 4px 14px rgba(31,78,120,.5);}
+.score-btn.c1.selected{background:#C9504A;border-color:#C9504A;}
+.score-btn.c2.selected{background:#E0A24B;border-color:#E0A24B;}
+.score-btn.c3.selected{background:#3A6EA5;border-color:#3A6EA5;}
+.score-btn.c4.selected{background:#5EAD6A;border-color:#5EAD6A;}
+
+.comment-wrap{margin-top:12px;}
+.comment-wrap label{font-size:11.5px;font-weight:700;color:#1F4E78;display:block;margin-bottom:4px;letter-spacing:.3px;}
+.comment-wrap textarea{width:100%;min-height:50px;border:1px solid #D8DEE6;border-radius:8px;padding:8px;font-size:13.5px;font-family:inherit;resize:vertical;}
+
+.mgr-overall{background:#FFF8E7;border:1px solid #E8D9B7;border-radius:12px;padding:14px;margin-bottom:14px;}
+.mgr-overall .hd{font-size:13px;font-weight:800;color:#7A5A1E;text-transform:uppercase;letter-spacing:.4px;}
+.mgr-overall .byline{font-size:11px;color:#A89572;font-weight:600;text-transform:none;letter-spacing:0;margin-left:6px;}
+.mgr-overall .bl{margin-top:8px;font-size:13px;color:#5C3C00;line-height:1.5;}
+.mgr-overall .bl b{display:block;font-size:10.5px;color:#7A5A1E;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;font-weight:700;}
+.overall-card{background:#EEF3FB;border:1px solid #BFCFE5;border-radius:12px;padding:14px;margin-top:6px;}
+.overall-card h3{margin:0 0 6px;font-size:14px;color:#1F4E78;}
+.overall-card .avgs{display:flex;justify-content:space-around;align-items:center;margin-top:10px;padding:10px;background:#fff;border-radius:8px;}
+.overall-card .avgs .a{text-align:center;}
+.overall-card .avgs .lbl{font-size:10px;color:#6E7884;text-transform:uppercase;letter-spacing:.5px;}
+.overall-card .avgs .val{font-size:22px;font-weight:800;color:#1F4E78;margin-top:2px;}
+.overall-card .avgs .val.mgr{color:#7A5A1E;}
+.overall-card .vs{font-size:13px;color:#6E7884;font-weight:600;}
+
+.fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;padding:14px 28px;font-size:15px;font-weight:800;border:none;border-radius:30px;background:#5EAD6A;color:#fff;box-shadow:0 6px 20px rgba(94,173,106,.55),0 2px 6px rgba(0,0,0,.18);cursor:pointer;letter-spacing:.3px;}
+.fab:active{transform:translateX(-50%) scale(.96);}
+
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(80px);background:#1F4E78;color:#fff;padding:12px 18px;border-radius:24px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:51;max-width:90%;text-align:center;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (max-width:380px){
+  .choices label{min-height:56px;font-size:22px;}
+  .info-card .name{font-size:17px;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="period-grp">
+    <div class="pill" data-period="q4">Q4</div>
+    <div class="pill active" data-period="q1">Q1</div>
+  </div>
+  <select id="emp-picker"></select>
+  <div class="saved" id="saved-indicator">Saved</div>
+</div>
+<div class="container">
+  <div id="main-container"></div>
+</div>
+<button class="fab" id="btn-submit" type="button">Submit & Email</button>
+<div id="toast"></div>
+<script>
+
+const COMPETENCIES = [{"key": "Professionalism", "full": "Professionalism & Commitment (Integrity)", "short": "Prof. & Commitment", "group": "Core", "description": "Adheres to company policies, particularly attendance requirements\nDelivers work with high quality and strong attention to detail\nMaintains integrity and a professional standard at all times"}, {"key": "Customer", "full": "Customer & Stakeholder Orientation (Considerate)", "short": "Customer Orientation", "group": "Core", "description": "Understands client needs\nRespects people and environment\nActs with empathy"}, {"key": "Teamwork", "full": "Teamwork (Collaboration)", "short": "Teamwork", "group": "Core", "description": "Works across departments\nShares knowledge\nSupports team success over individual wins"}, {"key": "Accountability", "full": "Accountability (Ownership)", "short": "Accountability", "group": "Core", "description": "Takes full responsibility\nDelivers results\nOwns outcomes (not excuses)"}, {"key": "Innovation", "full": "Innovation & Continuous Improvement (Curiosity)", "short": "Innovation", "group": "Core", "description": "Seeks better ways of working\nChallenges the status quo\nBrings new ideas"}, {"key": "Initiative", "full": "Initiative & Risk Taking (Courage)", "short": "Initiative", "group": "Core", "description": "Takes calculated risks\nSpeaks up and challenges when needed\nSteps outside comfort zone"}, {"key": "Achieves Work Results", "full": "Achieves Work Results", "short": "Achieves Work Results", "group": "Functional", "description": "Meets KPIs / targets\nCompletes tasks on time\nPrioritizes effectively"}, {"key": "Quality of Work", "full": "Quality of Work", "short": "Quality of Work", "group": "Functional", "description": "Accuracy of deliverables\nAttention to details\nRevising frequency"}, {"key": "People Management", "full": "People Management (for Managers Only)", "short": "People Mgmt", "group": "Functional", "description": "Sets clear goals and expectations for team members\nProvides regular feedback and supports development\nBuilds a positive and accountable team culture"}];
+const ROSTER = [{"code": "1072", "name": "Mohy El Din Sayed Saad Hussien", "job": "Project Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1150", "name": "Sara Magdy Fekry Atallah Atia", "job": "Senior Geometrical Information System", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1167", "name": "Asfahan Mohamed Reda Hassan Mahmoud Elashy", "job": "Senior Technical Office Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1172", "name": "Wael Ali Omar Ali Ezzat", "job": "Government Relations Senior Manager", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1174", "name": "Salma Ahmed Abdel Moniem Ahmed", "job": "Architect Team Leader", "manager": "Asfahan Mohamed", "q4": {"scores": [3, 4, 4, 4, 2, 4, 4, 3, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [4, 4, 4, 3, 2, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1187", "name": "Yasser Ali Ismail Tayel", "job": "MEP Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1188", "name": "Osama Amir Afifi Mahran", "job": "Senior Project Manager", "manager": "Ahmed El-Sabban", "q4": {"scores": [3, 3, 3, 3, 2, 3, 2, 3, 2], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "More focus and detailed follow up is required", "final": "Good"}, "q1": {"scores": [3, 3, 3, 3, 2, 3, 3, 2, 3], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1198", "name": "Abdel Khalek Abdel Azim Mahmoud Ali", "job": "Infrastructure Senior Manager", "manager": "Helen Tadros", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1272", "name": "Ahmed Fouad Meshref Mohamed", "job": "Technical Office Senior Manager", "manager": "Ahmed El-Sabban", "q4": {"scores": [3, 4, 3, 4, 4, 3, 3, 4, 3], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "Comunication levels needs improvement", "final": "Excellent"}, "q1": {"scores": [3, 4, 3, 4, 4, 3, 3, 4, 3], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1275", "name": "Mohamed Khalil Afifi Mohamed Khalil", "job": "Government Relations Manager", "manager": "Wael Ezzat", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1295", "name": "Fatma El-Zahraa Mohamed Ahmed Fath El Bab", "job": "Technical Office Senior Manager", "manager": "Asfahan Mohamed", "q4": {"scores": [4, 3, 3, 4, 4, 2, 4, 3, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [3, 3, 4, 4, 4, 2, 4, 3, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1313", "name": "Ibrahim Abd El-Hady Mostafa Ahmed", "job": "Administration Manager (Zoya Project)", "manager": "Wael Ezzat", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1340", "name": "Tamer Safwat Zaki Mohamed", "job": "Project Senior Director (Zoya & Dabaa)", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1440", "name": "Christina Nabil Fawzy Sleem", "job": "Procurement Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1448", "name": "Mohamed Youssef Mohamed Youssef", "job": "Projects Senior Manager", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1491", "name": "Kawthar Bushra Abdelhamid El Leithy", "job": "Executive Assistant", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1517", "name": "Mai Ehab Mokhtar Abbas", "job": "Senior Engineer", "manager": "Mohamed Wajdi", "q4": {"scores": [3, 4, 3, 3, 2, 2, 3, 3, 3], "justifications": ["Consistently adheres to company policies and attendance requirements; delivers work on time with acceptable quality standards", "Demonstrates strong empathy and responsiveness toward clients and stakeholders; proactively addresses needs and maintains positive relationships", "Cooperates effectively within the team and supports colleagues when needed; contributes to shared objectives without outstanding cross-department initiatives", "Takes responsibility for assigned tasks and delivers expected outcomes; occasionally requires follow-up to ensure full ownership", "Shows limited initiative in proposing new approaches or improvements; tends to follow established routines without challenging the status quo", "Rarely steps outside comfort zone or takes calculated risks; needs encouragement to speak up or propose unconventional solutions", "Meets assigned targets and completes tasks within the required timeframe; prioritization can be further strengthened", "Deliverables are generally accurate with acceptable attention to detail; revision frequency is within normal range", "Meets team coordination expectations; collaboration with other departments is functional though not yet leading cross-functional efforts"], "improvements": ["Maintain consistency in quality output; strive for greater attention to detail in technical deliverables", "Continue building client relationship skills; develop proactive communication habits with external stakeholders", "Take more ownership in cross-departmental initiatives; actively contribute ideas in team meetings", "Strengthen sense of full ownership over tasks from initiation to completion without requiring follow-up", "Actively seek process improvements; propose new working methods and participate in innovation initiatives within the department", "Develop confidence to take ownership of new challenges; voice opinions in team discussions and volunteer for tasks beyond the routine scope", "Improve task prioritization; develop a structured approach to workload management to consistently meet targets more efficiently", "Reduce revision frequency through enhanced first-pass accuracy; apply more rigorous self-review before submitting deliverables", "Expand cross-functional collaboration; take initiative in supporting team members and building stronger inter-departmental working relationships"], "overall_comments": "She is hard worker and we can depend on her subject to develop and improve her capabilities in contract management and project overall controlling management", "key_strength": "Reliable and dependable team member", "area_to_improve": "Innovation mindset and initiative-taking; contract management and project controlling skills", "final": "A dependable and committed professional with clear potential for growth. Recommended for focused development in contract management and project controls to advance to the next performance level."}, "q1": {"scores": [3, 3, 4, 3, 2, 3, 3, 3, 3], "justifications": ["Meets attendance and policy requirements; delivers work on time with consistent quality", "Responds to client needs with empathy; maintains professional relationships with stakeholders", "Actively supports team members across departments; demonstrates improved collaborative engagement this quarter", "Takes responsibility for assigned tasks and delivers expected results with minimal follow-up", "Limited proactive contribution to process improvements; defaults to established routines", "Showing improved willingness to speak up; beginning to step beyond routine task boundaries", "Consistently meets assigned targets and delivers within required timeframes", "Deliverables are accurate with adequate attention to detail; revision rate is acceptable", "Maintains functional team coordination; supports colleagues effectively within the department"], "improvements": ["Elevate quality standards; aim for higher first-pass accuracy in technical deliverables", "Develop more proactive stakeholder communication; anticipate needs before they are raised", "Continue building cross-departmental collaboration; take initiative in joint team efforts", "Strengthen full end-to-end ownership of tasks from initiation through to delivery", "Actively propose process improvements and new ideas; challenge the status quo more confidently", "Take on stretch assignments; volunteer for tasks outside comfort zone to build confidence", "Improve task prioritization; develop structured workload planning for higher efficiency", "Apply more rigorous self-review before submission to reduce revision cycles", "Expand cross-functional collaboration; take more visible role in inter-departmental initiatives"], "overall_comments": "Showing steady improvement in Q1 2026, particularly in teamwork and initiative. Recommended to continue developing innovation mindset and contract management skills.", "key_strength": "Team collaboration; reliability and dependability; stakeholder empathy", "area_to_improve": "Innovation and proactive thinking; contract management and project controlling skills", "final": "Consistent performer with positive growth trend. Continue focused development in innovation and project controls to reach the next performance level."}}, {"code": "1520", "name": "Adham Osama Mahmoud Mohamed", "job": "Senior Engineer", "manager": "Tamer Safwat", "q4": {"scores": [4, 4, 4, 4, 4, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": "good"}, "q1": {"scores": [4, 4, 4, 4, 4, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": "good"}}, {"code": "1521", "name": "Kirolos Tamer Robel Aiad", "job": "MEP Manager", "manager": "Helen Tadros", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1561", "name": "Mohamed Wajdi Ali Shahin", "job": "Commercial Senior Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1563", "name": "Mahmoud Mostafa Bastawesy Mohamed Sayed Ahmed", "job": "MEP Manager", "manager": "Helen Tadros", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1569", "name": "Tamer Hassan Saleh Ismail", "job": "Technical Director", "manager": "Asfahan Mohamed", "q4": {"scores": [4, 3, 4, 3, 3, 2, 4, 3, 3], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [4, 3, 4, 3, 4, 2, 4, 3, 3], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1575", "name": "Karim Mohamed Samy Haroun", "job": "Project Senior Manager", "manager": "Tamer Safwat", "q4": {"scores": [4, 4, 4, 4, 4, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": "good"}, "q1": {"scores": [4, 4, 4, 4, 4, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": "good"}}, {"code": "1592", "name": "Ahmed Kamel AbdelAziz El Zohairy", "job": "PMO Manager", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1593", "name": "Tarek Ali Abdelmoneim Emara", "job": "Senior Technical Office Manager", "manager": "Asfahan Mohamed", "q4": {"scores": [4, 4, 4, 3, 2, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [3, 4, 4, 4, 2, 4, 4, 4, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1597", "name": "Ahmed Ezz Eldien Mohamed Hassanen El Dolefy", "job": "Senior Project Engineer", "manager": "Mohamed Wajdi", "q4": {"scores": [4, 3, 3, 4, 4, 3, 3, 4, 3], "justifications": ["Demonstrates deep technical expertise with genuine passion for his work; consistently delivers high-quality output and strong attention to detail", "Shows initiative in engaging with stakeholders empathetically; handles client interactions professionally though consistency across all touchpoints can be improved", "Collaborative by nature and willing to support colleagues; contributes positively to team dynamics with a proactive knowledge-sharing mindset", "Fully embraces responsibility for his assignments; delivers results and owns outcomes without deflecting accountability", "Naturally curious and innovative; consistently seeks better approaches and brings fresh technical ideas to complex challenges", "Takes initiative within his area of expertise; can further develop confidence in challenging broader processes and stepping into leadership situations", "Meets targets and delivers tasks on time; further refinement in time management and planning would enhance overall output and efficiency", "Produces high-accuracy deliverables underpinned by strong analytical capability; scientific data analysis is a recognized strength", "Manages team interactions constructively; demonstrates early leadership traits with potential to grow into a formal management role"], "improvements": ["Strengthen time management and planning discipline to further elevate performance output and delivery efficiency", "Develop consistency in stakeholder engagement across all project phases; improve formal communication and reporting habits", "Broaden cross-departmental collaboration; take more visible leadership in joint team efforts and knowledge-sharing sessions", "Continue expanding ownership mindset to include broader project outcomes beyond immediate task scope", "Channel innovative thinking into structured proposals; document and present new ideas formally to maximize organizational impact", "Build confidence to challenge established processes constructively; take on stretch assignments that develop leadership and decision-making skills", "Adopt structured scheduling tools and time-boxing techniques to optimize daily productivity and meet multiple parallel deadlines", "Maintain high quality standards as workload increases; continue developing systematic self-review processes for complex deliverables", "Develop formal people management skills including goal-setting, feedback delivery, and team motivation in preparation for a senior leadership role"], "overall_comments": "One of the department pillars and ready for upgrading", "key_strength": "Scientific data analysis; technical depth; accountability and innovation", "area_to_improve": "Project control aspects; AI Applications,  time management; people management and leadership skills", "final": "A high-potential engineer with strong technical and accountability fundamentals. Ready for advancement to a senior managerial level subject to structured development in project controls and people management."}, "q1": {"scores": [3, 4, 3, 4, 4, 3, 3, 4, 4], "justifications": ["Meets commitments and policy requirements; delivers reliably though technical depth can be more consistently demonstrated", "Engages stakeholders with empathy and professionalism; demonstrates strong client-facing initiative", "Collaborative and supportive team member; contributes constructively to shared objectives", "Consistently owns his responsibilities and delivers results; accountable without deflection", "Brings creative and practical ideas to technical challenges; continuously seeks improved approaches", "Takes initiative within scope; developing confidence in broader leadership and process challenges", "Meets targets and delivers on schedule; time management improvements are reflected in Q1 output", "High-accuracy deliverables supported by strong analytical and data interpretation skills", "Demonstrates growing people management capability; sets expectations and supports team development effectively"], "improvements": ["Sustain consistency in technical quality; continue strengthening planning and scheduling discipline", "Maintain stakeholder engagement momentum across all project phases; improve formal reporting habits", "Take more visible leadership in cross-departmental efforts and knowledge-sharing sessions", "Broaden ownership mindset to encompass wider project outcomes beyond immediate task scope", "Formalize innovative ideas into structured proposals for broader organizational impact", "Continue building leadership confidence; take on stretch roles that challenge decision-making skills", "Adopt structured scheduling tools to sustain on-time delivery under increasing workload", "Maintain quality standards as responsibilities grow; institutionalize systematic self-review practices", "Further develop formal leadership skills including feedback delivery and team motivation techniques"], "overall_comments": "Strong Q1 2026 performance with notable improvement in people management and stakeholder orientation. A high-potential professional tracking well toward a senior leadership role.", "key_strength": "Technical analysis; accountability; innovation and people management development", "area_to_improve": "Project control disciplines; formal leadership and decision-making skills", "final": "High-potential engineer with strong Q1 performance. Recommended for accelerated development toward a senior managerial position."}}, {"code": "1603", "name": "Shereen Ibrahim Essawy Safaan", "job": "Senior Technical Manager", "manager": "Asfahan Mohamed", "q4": {"scores": [3, 4, 3, 4, 3, 3, 4, 2, 3], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [4, 3, 3, 4, 2, 3, 4, 3, 4], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1622", "name": "Asser El Alfy", "job": "MEP Manager", "manager": "Helen Tadros", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1624", "name": "Ahmed Mahmoud Samy Ali Hassan El-Sabban", "job": "Senior Project Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}, {"code": "1724", "name": "Mohamed Ahmed Mohamed Abdelrahman Ali El Deen", "job": "Construction Manager", "manager": "Mohie El Din", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [4, 4, 4, 4, 3.5, 3.5, 4, 4, 3], "justifications": ["Strong discipline\n, high-quality work,\nmeets deadlines", "Understands clients\n, respectful,\nempathetic", "Good collaboration,\nshares knowledge\n, supports team", "Takes full\nresponsibility\n, delivers results", "Some improvement\nideas", "Takes initiative\n, handles risks well", "good prioritization", "Accurate,\ndetail-oriented\nlow rework", "Clear goals\nsupports team,\ngood environment"], "improvements": ["Faster execution\nunder pressure", "More proactive\ncommunication", "Involve junior\nstaff more", "Better task\ndocumentation", "More consistent\ninnovation", "Faster\ndecision-making", "Better handling\nof urgent changes", "More self-review", "More frequent\n1:1 follow-ups"], "overall_comments": "Strong overall performance with consistent delivery and solid leadership in execution and team coordination", "key_strength": "High ownership, strong execution, reliability in meeting targets, and effective teamwork.", "area_to_improve": "Increase innovation, faster decision-making, and more proactive communication.", "final": "Meets Expectations (Strong Performance)"}}, {"code": "1755", "name": "Helen Lamie Rezk Allah Tadrs", "job": "Senior MEP Corporate Director", "manager": "Ahmed Hassan (CEng.O)", "q4": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}, "q1": {"scores": [null, null, null, null, null, null, null, null, null], "justifications": ["", "", "", "", "", "", "", "", ""], "improvements": ["", "", "", "", "", "", "", "", ""], "overall_comments": "", "key_strength": "", "area_to_improve": "", "final": ""}}];
+const SUBMIT_TO = "ahmed.eldolify@lmd.com.eg";
+const STORAGE_KEY = "lmd_form_state_v5";
+
+const state = {
+  period: localStorage.getItem("lmd_period_v5") || "q1",
+  empIndex: parseInt(localStorage.getItem("lmd_empIndex_v5") || "0", 10) || 0,
+  scores: loadState()
+};
+function savePosition(){
+  try {
+    localStorage.setItem("lmd_period_v5", state.period);
+    localStorage.setItem("lmd_empIndex_v5", String(state.empIndex));
+  } catch(e){}
+}
+
+function loadState(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e){ return {}; }
+}
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.scores)); } catch(e){}
+  flashSavedIndicator();
+}
+let savedTimer = null;
+function flashSavedIndicator(){
+  const el = document.getElementById('saved-indicator');
+  if (!el) return;
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2,'0');
+  const mm = String(t.getMinutes()).padStart(2,'0');
+  el.textContent = "Saved " + hh + ":" + mm;
+  el.style.background = "rgba(94,173,106,.45)";
+  if (savedTimer) clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => { el.style.background = "rgba(255,255,255,.18)"; }, 1200);
+}
+function entryKey(periodKey, code){ return periodKey + "|" + code; }
+function getEntry(periodKey, code){
+  const k = entryKey(periodKey, code);
+  if (!state.scores[k]) state.scores[k] = { ceo: Array(COMPETENCIES.length).fill(null),
+                                              comments: Array(COMPETENCIES.length).fill(""),
+                                              overall: "" };
+  return state.scores[k];
+}
+function avg(arr){
+  const v = arr.filter(x => x != null && !isNaN(x)).map(Number);
+  if (!v.length) return null;
+  return v.reduce((a,b)=>a+b,0) / v.length;
+}
+function fmtAvg(v){ return v == null ? "—" : v.toFixed(2); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function periodLabel(k){ return k === "q4" ? "Q4 2025" : "Q1 2026"; }
+
+function render(){
+  if (state.empIndex >= ROSTER.length || state.empIndex < 0) { state.empIndex = 0; savePosition(); }
+  // Toolbar pills
+  document.querySelectorAll('.topbar .pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.period === state.period);
+  });
+  // Employee select
+  const sel = document.getElementById('emp-picker');
+  sel.innerHTML = "";
+  ROSTER.forEach((emp, i) => {
+    const opt = document.createElement('option');
+    const entry = getEntry(state.period, emp.code);
+    const filled = entry.ceo.filter(v => v != null).length;
+    const dot = filled === COMPETENCIES.length ? '●' : (filled > 0 ? '◐' : '○');
+    opt.value = i;
+    opt.textContent = `${dot}  ${emp.code} — ${emp.name}`;
+    sel.appendChild(opt);
+  });
+  sel.value = state.empIndex;
+
+  const emp = ROSTER[state.empIndex];
+  const periodData = state.period === "q4" ? emp.q4 : emp.q1;
+  const entry = getEntry(state.period, emp.code);
+  const container = document.getElementById('main-container');
+
+  // Progress: how many employees fully scored in this period
+  let pDone = 0;
+  ROSTER.forEach(e => {
+    const ent = getEntry(state.period, e.code);
+    if (ent.ceo.filter(v => v != null).length === COMPETENCIES.length) pDone++;
+  });
+
+  const mgrAvg = avg(periodData.scores);
+  const ceoAvg = avg(entry.ceo);
+
+  let html = `
+    <div class="info-card">
+      <div class="row">
+        <div class="name">${esc(emp.name)}</div>
+        <div class="code">${esc(emp.code)}</div>
+      </div>
+      <div class="job">${esc(emp.job || "")}</div>
+      <div class="mgr">
+        <span>Direct Manager: <b>${esc(emp.manager || "—")}</b></span>
+        <span class="progress">${periodLabel(state.period)} · ${pDone}/${ROSTER.length} done</span>
+      </div>
+    </div>
+
+  `;
+
+  // Manager overall feedback block (only render if manager wrote any text)
+  const hasMgrText = (periodData.overall_comments && periodData.overall_comments.trim()) ||
+                     (periodData.key_strength && periodData.key_strength.trim()) ||
+                     (periodData.area_to_improve && periodData.area_to_improve.trim()) ||
+                     (periodData.final && periodData.final.trim());
+  if (hasMgrText) {
+    html += `
+      <div class="mgr-overall">
+        <div class="hd">Manager's Overall Assessment <span class="byline">by ${esc(emp.manager || "")}</span></div>
+        ${periodData.key_strength ? `<div class="bl"><b>Key Strength</b>${esc(periodData.key_strength)}</div>` : ''}
+        ${periodData.area_to_improve ? `<div class="bl"><b>Area to Improve</b>${esc(periodData.area_to_improve)}</div>` : ''}
+        ${periodData.overall_comments ? `<div class="bl"><b>Overall Comments</b>${esc(periodData.overall_comments)}</div>` : ''}
+        ${periodData.final ? `<div class="bl"><b>Final Recommendation</b>${esc(periodData.final)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  COMPETENCIES.forEach((c, ci) => {
+    const mgrScore = periodData.scores[ci];
+    const just = periodData.justifications[ci] || "";
+    const impr = periodData.improvements[ci] || "";
+    const ceoVal = entry.ceo[ci];
+    const ceoComment = entry.comments[ci] || "";
+
+    html += `
+      <div class="comp-card">
+        <div class="ctitle">${esc(c.full)}<span class="cgroup">${esc(c.group)}</span></div>
+        <div class="cdesc">${esc(c.description)}</div>
+        <div class="mgr-box">
+          <div class="lbl">Manager's Assessment</div>
+          <div class="row">
+            ${mgrScore != null
+              ? `<span class="pill">${mgrScore}</span>`
+              : `<span class="pill none">— not filled —</span>`}
+          </div>
+          ${just ? `<div class="just"><b>Justification</b>${esc(just)}</div>` : ''}
+          ${impr ? `<div class="impr"><b>Improvement Area</b>${esc(impr)}</div>` : ''}
+        </div>
+        <div class="choices" data-comp="${ci}">
+          ${[1,2,3,4].map(n => `
+            <button type="button" class="score-btn c${n} ${ceoVal===n?'selected':''}" data-val="${n}" tabindex="-1">${n}</button>
+          `).join("")}
+        </div>
+        <div class="comment-wrap">
+          <label>Your comment on this competency (optional)</label>
+          <textarea data-comp-comment="${ci}" placeholder="...">${esc(ceoComment)}</textarea>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="overall-card">
+      <h3>Overall summary — ${esc(emp.name)} · ${periodLabel(state.period)}</h3>
+      <div class="comment-wrap">
+        <label>Overall comment (optional)</label>
+        <textarea id="overall-comment" placeholder="...">${esc(entry.overall || "")}</textarea>
+      </div>
+      <div class="avgs">
+        <div class="a">
+          <div class="lbl">Manager Avg</div>
+          <div class="val mgr">${fmtAvg(mgrAvg)}</div>
+        </div>
+        <div class="vs">vs.</div>
+        <div class="a">
+          <div class="lbl">Your Avg</div>
+          <div class="val">${fmtAvg(ceoAvg)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons bottom-nav">
+      <button id="btn-prev" ${state.empIndex === 0 ? 'disabled' : ''}>← Previous</button>
+      <button id="btn-next" class="next" ${state.empIndex === ROSTER.length - 1 ? 'disabled' : ''}>Next →</button>
+    </div>
+  `;
+
+  container.innerHTML = html;
+  attachHandlers();
+}
+
+function attachHandlers(){
+  // Score buttons — plain <button>, no form behavior, scroll position untouched
+  document.querySelectorAll('.choices').forEach(group => {
+    group.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.score-btn');
+      if (!btn) return;
+      ev.preventDefault();
+      const compIdx = +group.dataset.comp;
+      const emp = ROSTER[state.empIndex];
+      const entry = getEntry(state.period, emp.code);
+      const newVal = +btn.dataset.val;
+      entry.ceo[compIdx] = (entry.ceo[compIdx] === newVal) ? null : newVal;
+      saveState();
+      // Toggle .selected on the chosen button, clear siblings
+      group.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+      if (entry.ceo[compIdx] != null) btn.classList.add('selected');
+      updateInPlace();
+    });
+  });
+  function updateInPlace(){
+    const emp = ROSTER[state.empIndex];
+    const entry = getEntry(state.period, emp.code);
+    // Update Your Avg cell
+    const ceoAvg = avg(entry.ceo);
+    const valEl = document.querySelector('.overall-card .avgs .a:last-child .val');
+    if (valEl) valEl.textContent = fmtAvg(ceoAvg);
+    // Update progress chip ("X/31 done")
+    let done = 0;
+    ROSTER.forEach(e => {
+      const ent = getEntry(state.period, e.code);
+      if (ent.ceo.filter(v => v != null).length === COMPETENCIES.length) done++;
+    });
+    const progressEl = document.querySelector('.info-card .progress');
+    if (progressEl) progressEl.textContent = periodLabel(state.period) + ' · ' + done + '/' + ROSTER.length + ' done';
+    // Update dropdown dot for this employee
+    const sel = document.getElementById('emp-picker');
+    if (sel) {
+      const opt = sel.options[state.empIndex];
+      const filled = entry.ceo.filter(v => v != null).length;
+      const dot = filled === COMPETENCIES.length ? '●' : (filled > 0 ? '◐' : '○');
+      opt.textContent = dot + '  ' + emp.code + ' — ' + emp.name;
+    }
+  }
+  // per-competency comments
+  document.querySelectorAll('textarea[data-comp-comment]').forEach(ta => {
+    ta.addEventListener('input', () => {
+      const compIdx = +ta.dataset.compComment;
+      const emp = ROSTER[state.empIndex];
+      const entry = getEntry(state.period, emp.code);
+      entry.comments[compIdx] = ta.value;
+      saveState();
+    });
+  });
+  // overall comment
+  const oc = document.getElementById('overall-comment');
+  if (oc) {
+    oc.addEventListener('input', () => {
+      const emp = ROSTER[state.empIndex];
+      const entry = getEntry(state.period, emp.code);
+      entry.overall = oc.value;
+      saveState();
+    });
+  }
+  // nav
+  document.getElementById('btn-prev').addEventListener('click', () => {
+    if (state.empIndex > 0) { state.empIndex--; savePosition(); render(); window.scrollTo({top:0, behavior:'instant'}); }
+  });
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (state.empIndex < ROSTER.length - 1) { state.empIndex++; savePosition(); render(); window.scrollTo({top:0, behavior:'instant'}); }
+  });
+}
+
+// Toolbar wiring (runs once)
+document.querySelectorAll('.topbar .pill').forEach(p => {
+  p.addEventListener('click', () => { state.period = p.dataset.period; savePosition(); render(); window.scrollTo({top:0, behavior:'instant'}); });
+});
+document.getElementById('emp-picker').addEventListener('change', e => {
+  state.empIndex = +e.target.value; savePosition(); render(); window.scrollTo({top:0, behavior:'instant'});
+});
+
+// Submit — assemble email body, copy to clipboard, download .txt, and try mailto
+document.getElementById('btn-submit').addEventListener('click', () => {
+  const lines = [];
+  lines.push("LMD CEng.O Performance Review — Score Submission");
+  lines.push("Submitted: " + new Date().toISOString().slice(0,10));
+  lines.push("By: Eng. Ahmed Hassan (CEng.O)");
+  lines.push("");
+
+  let filledCount = 0;
+  ["q4","q1"].forEach(periodKey => {
+    const periodLbl = periodLabel(periodKey);
+    const block = [];
+    ROSTER.forEach(emp => {
+      const entry = state.scores[entryKey(periodKey, emp.code)];
+      if (!entry) return;
+      const hasScores = entry.ceo.some(v => v != null);
+      const hasComments = entry.comments.some(c => c) || (entry.overall && entry.overall.trim());
+      if (!hasScores && !hasComments) return;
+      filledCount++;
+      block.push("");
+      block.push("---");
+      block.push(`[${emp.code}]  ${emp.name}`);
+      block.push(`Job: ${emp.job || "—"}  ·  Mgr: ${emp.manager || "—"}`);
+      const cv = avg(entry.ceo);
+      const mv = avg((periodKey==="q4"?emp.q4:emp.q1).scores);
+      block.push(`Your Avg: ${fmtAvg(cv)}   (Manager Avg: ${fmtAvg(mv)})`);
+      block.push("");
+      COMPETENCIES.forEach((c, i) => {
+        const ceoV = entry.ceo[i];
+        const mgrV = (periodKey==="q4"?emp.q4:emp.q1).scores[i];
+        const cmt = entry.comments[i] || "";
+        const tag = ceoV != null ? `${ceoV}` : "—";
+        const mgrTag = mgrV != null ? `(mgr ${mgrV})` : `(mgr —)`;
+        block.push(`  ${(i+1)+"."} ${c.short.padEnd(24)} ${tag}  ${mgrTag}`);
+        if (cmt) block.push(`     Note: ${cmt}`);
+      });
+      if (entry.overall && entry.overall.trim()) {
+        block.push("");
+        block.push("  Overall comment: " + entry.overall.trim());
+      }
+    });
+    if (block.length) {
+      lines.push("==== " + periodLbl + " ====");
+      lines.push(...block);
+      lines.push("");
+    }
+  });
+
+  lines.push("");
+  lines.push("---");
+  lines.push(`Submissions: ${filledCount} (employee × quarter)`);
+
+  const body = lines.join("\n");
+  const dateStr = new Date().toISOString().slice(0,10);
+  const subject = `LMD CEng.O Scores — ${filledCount} submissions — ${dateStr}`;
+
+  // 1) Always: copy full body to clipboard
+  let copyOk = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText("To: " + SUBMIT_TO + "\nSubject: " + subject + "\n\n" + body);
+      copyOk = true;
+    }
+  } catch(e){}
+
+  // 2) Always: trigger download of a .txt file as a permanent backup
+  try {
+    const blob = new Blob(["To: " + SUBMIT_TO + "\nSubject: " + subject + "\n\n" + body],
+                          {type: "text/plain;charset=utf-8"});
+    const dlUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = dlUrl;
+    a.download = `LMD_CEngO_Scores_${dateStr}.txt`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
+  } catch(e){}
+
+  // 3) Try mailto IF body fits in the URL limit (~1800 chars to be safe across browsers)
+  const mailtoUrl = `mailto:${SUBMIT_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const mailtoTooLong = mailtoUrl.length > 1800;
+
+  // 4) Show modal with data + actions
+  const modal = document.getElementById('submit-modal') || createSubmitModal();
+  modal.querySelector('.body-preview').value = body;
+  modal.querySelector('.to-line').textContent = SUBMIT_TO;
+  modal.querySelector('.subj-line').textContent = subject;
+  modal.querySelector('.count').textContent = filledCount;
+  modal.querySelector('.size').textContent = (mailtoUrl.length/1024).toFixed(1) + ' KB';
+  const mailBtn = modal.querySelector('.mail-btn');
+  if (mailtoTooLong) {
+    mailBtn.textContent = "Open Email (limited — body too long for mailto, paste from clipboard)";
+    mailBtn.onclick = () => { window.location.href = `mailto:${SUBMIT_TO}?subject=${encodeURIComponent(subject)}`; };
+  } else {
+    mailBtn.textContent = "Open Email with everything filled";
+    mailBtn.onclick = () => { window.location.href = mailtoUrl; };
+  }
+  modal.querySelector('.copy-btn').onclick = () => {
+    try {
+      modal.querySelector('.body-preview').select();
+      document.execCommand('copy');
+      modal.querySelector('.copy-btn').textContent = "Copied!";
+      setTimeout(() => { modal.querySelector('.copy-btn').textContent = "Copy Text"; }, 2000);
+    } catch(e){}
+  };
+  modal.querySelector('.close-btn').onclick = () => { modal.style.display = "none"; };
+  modal.style.display = "flex";
+
+  const toast = document.getElementById('toast');
+  toast.textContent = `${filledCount} submissions ready — text file downloaded, text copied to clipboard.`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+});
+
+function createSubmitModal(){
+  const m = document.createElement('div');
+  m.id = 'submit-modal';
+  m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:200;padding:14px;";
+  m.innerHTML = `
+    <div style="background:#fff;max-width:560px;width:100%;border-radius:12px;padding:14px;max-height:90vh;display:flex;flex-direction:column;">
+      <h3 style="margin:0 0 8px;color:#1F4E78;font-size:16px;">Submission ready · <span class="count"></span> employees</h3>
+      <div style="font-size:12px;color:#6E7884;line-height:1.5;margin-bottom:8px;">
+        <div>To: <b class="to-line"></b></div>
+        <div>Subject: <span class="subj-line"></span></div>
+        <div>Body size: <span class="size"></span></div>
+      </div>
+      <div style="background:#FFF8E7;border:1px solid #E8D9B7;padding:8px 10px;border-radius:8px;font-size:12px;color:#5C3C00;margin-bottom:8px;">
+        ✓ A .txt file has been downloaded to this device.<br>
+        ✓ The text has been copied to clipboard.<br>
+        Pick a way to send below.
+      </div>
+      <textarea class="body-preview" readonly style="flex:1;min-height:160px;width:100%;font-family:Menlo,monospace;font-size:11px;border:1px solid #d8dee6;border-radius:6px;padding:8px;"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="mail-btn" style="flex:2;padding:12px;background:#1F4E78;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;"></button>
+        <button class="copy-btn" style="flex:1;padding:12px;background:#5EAD6A;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;">Copy Text</button>
+        <button class="close-btn" style="flex:1;padding:12px;background:#fff;color:#1F4E78;border:1px solid #1F4E78;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;">Close</button>
+      </div>
+    </div>`;
+  document.body.appendChild(m);
+  return m;
+}
+
+render();
+
+</script>
+</body>
+</html>
